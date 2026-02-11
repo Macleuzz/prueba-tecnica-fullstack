@@ -1,0 +1,81 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS}
+      MYSQL_DATABASE: ${DB_NAME}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./database:/docker-entrypoint-initdb.d
+    networks:
+      - app-network
+
+  redis:
+    image: redis:alpine
+    networks:
+      - app-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - app-network
+
+  security-service:
+    build: ./security-service
+    ports:
+      - "${SECURITY_PORT}:3001"
+    environment:
+      DB_HOST: ${DB_HOST}
+    env_file:
+      - .env
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+
+  clients-service:
+    build: ./clients-service
+    ports:
+      - "${CLIENTS_PORT}:3002"
+    environment:
+      DB_HOST: ${DB_HOST}
+      REDIS_URL: ${REDIS_URL}
+      RABBIT_URL: ${RABBIT_URL}
+    env_file:
+      - .env
+    depends_on:
+      - mysql
+      - redis
+      - rabbitmq
+    networks:
+      - app-network
+
+  emails-service:
+    build: ./emails-service
+    environment:
+      DB_HOST: ${DB_HOST}
+      RABBIT_URL: ${RABBIT_URL}
+    env_file:
+      - .env
+    depends_on:
+      - mysql
+      - rabbitmq
+    networks:
+      - app-network
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT}:80"
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

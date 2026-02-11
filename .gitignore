@@ -1,0 +1,7 @@
+echo "node_modules/
+**/node_modules/
+.angular/
+dist/
+.vscode/
+mysql_data/
+.DS_Store" > .gitignore

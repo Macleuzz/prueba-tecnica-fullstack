@@ -1,0 +1,113 @@
+<div class="main-container">
+  <div class="card">
+    <div class="header">
+      <h2 class="logo">LaFija</h2>
+      <div class="step-indicator">
+        <span class="step" [class.active]="paso === 1">1</span>
+        <span class="line"></span>
+        <span class="step" [class.active]="paso === 2">2</span>
+      </div>
+    </div>
+
+    <div *ngIf="paso === 1">
+      <h3 class="title">Regístrate</h3>
+      <p class="subtitle">Completa tus datos personales</p>
+
+      <form (ngSubmit)="irAlPaso2()">
+        <div class="form-group">
+          <label>Token de Seguridad (Editable para pruebas) *</label>
+          <input type="text" 
+                 [(ngModel)]="cliente.token" 
+                 name="token" 
+                 class="dark-input highlight-token" 
+                 placeholder="Token de 8 dígitos">
+          <small class="help-text">Puedes alterar este código para probar la validación.</small>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>Documento *</label>
+            <select [(ngModel)]="cliente.documento_tipo" name="documento_tipo" class="dark-input">
+              <option value="DNI">DNI</option>
+              <option value="CE">C. Extranjería</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>N° de documento *</label>
+            <input type="text" [(ngModel)]="cliente.nro_documento" name="nro_documento" class="dark-input" placeholder="Ingresa número">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nombres *</label>
+          <input type="text" [(ngModel)]="cliente.nombres" name="nombres" class="dark-input" placeholder="Tus nombres">
+        </div>
+
+        <div class="form-group">
+          <label>Apellidos *</label>
+          <input type="text" [(ngModel)]="cliente.apellidos" name="apellidos" class="dark-input" placeholder="Tus apellidos">
+        </div>
+
+        <div class="form-group">
+          <label>Correo Electrónico *</label>
+          <input type="email" [(ngModel)]="cliente.email" name="email" class="dark-input" placeholder="ejemplo@correo.com">
+        </div>
+
+        <div class="form-group">
+          <label>Fecha de nacimiento *</label>
+          <input type="date" [(ngModel)]="cliente.fecha_nacimiento" name="fecha_nacimiento" class="dark-input">
+        </div>
+
+        <button type="submit" class="btn-green">CONTINUAR</button>
+      </form>
+    </div>
+
+    <div *ngIf="paso === 2">
+      <h3 class="title">Empezar tu registro</h3>
+      <p class="subtitle">Eligiendo tu bono de bienvenida</p>
+
+      <div class="bonos-container">
+        <div class="bono-card" [class.selected]="bonoSeleccionado === 'DEPORTES'" (click)="bonoSeleccionado = 'DEPORTES'">
+          <span class="bono-number">1</span>
+          <div class="bono-info">
+            <strong>BONO DEPORTES</strong>
+            <span>S/10 apuesta gratis para deportes</span>
+          </div>
+        </div>
+
+        <div class="bono-card" [class.selected]="bonoSeleccionado === 'CASINO'" (click)="bonoSeleccionado = 'CASINO'">
+          <span class="bono-number">2</span>
+          <div class="bono-info">
+            <strong>BONO CASINO</strong>
+            <span>Obtén tus 100 giros gratis y gana</span>
+          </div>
+        </div>
+
+        <div class="bono-card" [class.selected]="bonoSeleccionado === 'VIVO'" (click)="bonoSeleccionado = 'VIVO'">
+          <span class="bono-number">3</span>
+          <div class="bono-info">
+            <strong>BONO CASINO EN VIVO</strong>
+            <span>S/10 para ruleta, fútbol Studio y más</span>
+          </div>
+        </div>
+
+        <div class="bono-card" [class.selected]="bonoSeleccionado === 'SIN_BONO'" (click)="bonoSeleccionado = 'SIN_BONO'">
+          <span class="bono-number">4</span>
+          <div class="bono-info">
+            <strong>SIN BONO</strong>
+            <span>Escríbenos si cambias de opinión</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button (click)="finalizarRegistro()" class="btn-green">FINALIZAR REGISTRO</button>
+        <button (click)="paso = 1" class="btn-back">VOLVER ATRÁS</button>
+      </div>
+    </div>
+
+    <p *ngIf="mensaje" class="msg-box" [ngClass]="{'error': mensaje.includes('Error'), 'success': mensaje.includes('exitoso')}">
+      {{ mensaje }}
+    </p>
+  </div>
+</div>
